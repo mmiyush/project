@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>DogMeet - Редактировать</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- FLASH СООБЩЕНИЯ -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="header">
+        <a href="/profile" class="back-link">← Назад</a>
+        <h2>Редактировать профиль</h2>
+    </div>
+
+    <div class="content">
+        <div class="form-container">
+            <form action="/edit-profile" method="POST" enctype="multipart/form-data">
+                <input name="name" type="text" placeholder="Ваше имя" value="{{ user.name }}" required>
+                <input name="dog_name" type="text" placeholder="Имя собаки" value="{{ user.dog_name }}" required>
+                <input name="city" type="text" placeholder="Город" value="{{ user.city }}" required>
+                <input name="breed" type="text" placeholder="Порода" value="{{ user.breed or '' }}">
+                
+                <div class="file-upload">
+                    <label>Сменить аватар:</label>
+                    <input type="file" name="avatar" accept="image/*">
+                    <p class="file-hint">JPG, PNG (до 2MB)</p>
+                </div>
+                
+                <button type="submit" class="btn">💾 Сохранить</button>
+                <a href="/profile" class="btn btn-cancel">❌ Отмена</a>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

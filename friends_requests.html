@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>DogMeet - Запросы</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- FLASH СООБЩЕНИЯ -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="header">
+        <a href="{{ url_for('home') }}" class="back-link">← Назад</a>
+        <h2>Запросы в друзья</h2>
+    </div>
+
+    <div class="content">
+        {% if pending_requests %}
+            {% for req in pending_requests %}
+                <div class="request-card">
+                    <img src="/uploads/{{ req.avatar or 'default_avatar.png' }}" class="avatar" >
+                    <div class="request-info">
+                        <p class="request-name">{{ req.name }} — {{ req.dog_name }}</p>
+                        <p class="request-time">Ждет ответа</p>
+                    </div>
+                    <div class="request-actions">
+                        <a href="{{ url_for('accept_friend_request_page', request_id=req.id) }}" class="btn btn-accept">✓ Принять</a>
+                        <a href="{{ url_for('reject_friend_request_page', request_id=req.id) }}" class="btn btn-reject">✕ Отклонить</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-requests">
+                <p>📭 Нет запросов</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-link">🏠 Главная</a>
+        <a href="{{ url_for('map_page') }}" class="nav-link">🗺️ Карта</a>
+        <a href="{{ url_for('chats') }}" class="nav-link">💬 Чаты</a>
+        <a href="{{ url_for('profile') }}" class="nav-link">👤 Профиль</a>
+    </nav>
+
+</body>
+</html>

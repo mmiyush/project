@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>DogMeet - Профиль</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- FLASH СООБЩЕНИЯ -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="header">
+        <a href="/home" class="back-link">← Назад</a>
+        <h2>Профиль</h2>
+    </div>
+
+    <div class="content">
+        <div class="profile-card">
+            <img src="/uploads/{{ user.avatar or 'default_avatar.png'}}" class="avatar-large" >
+            
+            <div class="profile-info">
+                <h2>{{ user.name }} — {{ user.dog_name }}</h2>
+                <p><strong>Город:</strong> {{ user.city }}</p>
+                <p><strong>Порода:</strong> {{ user.breed or 'не указана' }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+            </div>
+            
+            <div class="profile-actions">
+                <a href="/edit-profile" class="btn">✏️ Редактировать</a>
+                <a href="/logout" class="btn btn-logout">🚪 Выйти</a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-link">🏠 Главная</a>
+        <a href="{{ url_for('map_page') }}" class="nav-link">🗺️ Карта</a>
+        <a href="{{ url_for('chats') }}" class="nav-link {% if session.get('unread_messages', 0) > 0 %}has-unread{% endif %}">
+            💬 Чаты
+            {% if session.get('unread_messages', 0) > 0 %}
+                <span class="unread-badge">{{ session.get('unread_messages', 0) }}</span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('profile') }}" class="nav-link">👤 Профиль</a>
+    </nav>
+
+</body>
+</html>

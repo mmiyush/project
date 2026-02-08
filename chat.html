@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>DogMeet - Чат с {{ friend.dog_name }}</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <!-- FLASH СООБЩЕНИЯ -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- ШАПКА ЧАТА -->
+    <div class="chat-header">
+        <a href="{{ url_for('chats') }}" class="back-link">←</a>
+        <div class="chat-user-info">
+            <img src="/uploads/{{ friend.avatar or 'default_avatar.png'}}" class="chat-avatar">
+            <div>
+                <h3>{{ friend.name }} — {{ friend.dog_name }}</h3>
+                <p class="chat-status">📍 {{ friend.city }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОБЛАСТЬ СООБЩЕНИЙ -->
+    <div class="chat-container" id="chatContainer">
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="message {% if msg.sender_id == user_id %}message-sent{% else %}message-received{% endif %}" data-message-id="{{ msg.id }}">
+                    {% if msg.sender_id != user_id %}
+                        <img src="/uploads/{{ msg.sender_avatar or 'default_avatar.png'}}" class="message-avatar">
+                    {% endif %}
+                    <div class="message-content">
+                        <p class="message-text">{{ msg.message }}</p>
+                        <span class="message-time">
+                            {{ msg.timestamp[:16] }}
+                            {% if msg.sender_id == user_id and msg.is_read %}
+                                <span class="read-indicator">✓✓</span>
+                            {% elif msg.sender_id == user_id %}
+                                <span class="sent-indicator">✓</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-messages">
+                <p>Начните общение с {{ friend.dog_name }} 🐕</p>
+                <p>Напишите первое сообщение!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- ФОРМА ОТПРАВКИ -->
+    <form class="chat-form" id="messageForm" method="POST">
+        <div class="message-input-container">
+            <input type="text" 
+                   name="message"
+                   placeholder="Написать сообщение..." 
+                   autocomplete="off"
+                   id="messageInput"
+                   required>
+            <button type="submit" class="send-btn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </form>
+
+    <!-- НИЖНЕЕ МЕНЮ -->
+    <nav class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-link">🏠 Главная</a>
+        <a href="{{ url_for('map_page') }}" class="nav-link">🗺️ Карта</a>
+        <a href="{{ url_for('chats') }}" class="nav-link {% if session.get('unread_messages', 0) > 0 %}has-unread{% endif %}">
+            💬 Чаты
+            {% if session.get('unread_messages', 0) > 0 %}
+                <span class="unread-badge">{{ session.get('unread_messages', 0) }}</span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('profile') }}" class="nav-link">👤 Профиль</a>
+    </nav>
+
+    <script>
+        // Автоскролл вниз при загрузке
+        const chatContainer = document.getElementById('chatContainer');
+        if (chatContainer) {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Фокус на поле ввода
+        const messageInput = document.getElementById('messageInput');
+        if (messageInput) {
+            messageInput.focus();
+            
+            // Отправка по Ctrl+Enter (Shift+Enter для новой строки)
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    document.getElementById('messageForm').submit();
+                }
+            });
+        }
+        
+        // AJAX отправка (дополнительно, не обязательно)
+        const messageForm = document.getElementById('messageForm');
+        if (messageForm) {
+            messageForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const message = messageInput.value.trim();
+                if (!message) return;
+                
+                try {
+                    // Показываем сообщение сразу (опционально)
+                    const tempMessage = document.createElement('div');
+                    tempMessage.className = 'message message-sent';
+                    tempMessage.innerHTML = `
+                        <div class="message-content">
+                            <p class="message-text">${message}</p>
+                            <span class="message-time">только что</span>
+                        </div>
+                    `;
+                    
+                    if (chatContainer) {
+                        chatContainer.appendChild(tempMessage);
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                    }
+                    
+                    // Очищаем поле
+                    messageInput.value = '';
+                    
+                    // Отправляем форму обычным способом
+                    this.submit();
+                    
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                    // Если AJAX не сработал, отправляем обычную форму
+                    this.submit();
+                }
+            });
+        }
+        
+        // Автообновление страницы каждые 30 секунд для проверки новых сообщений
+        setInterval(() => {
+            // Только если пользователь не печатает
+            if (!messageInput || messageInput.value === '') {
+                fetch(window.location.href)
+                    .then(response => response.text())
+                    .then(html => {
+                        // Просто для поддержания соединения
+                    })
+                    .catch(error => console.log('Автообновление:', error));
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

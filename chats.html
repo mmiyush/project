@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>DogMeet - Чаты</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- FLASH СООБЩЕНИЯ -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="header">
+        <a href="{{ url_for('home') }}" class="back-link">← Назад</a>
+        <h2>
+            Чаты 
+            {% if total_unread and total_unread > 0 %}
+                <span class="unread-badge-header">{{ total_unread }}</span>
+            {% endif %}
+        </h2>
+    </div>
+    
+    <div class="content">
+        {% if friends %}
+            {% for friend in friends %}
+                <a href="{{ url_for('chat_with_friend', friend_id=friend.id) }}" class="chat-card-link">
+                    <div class="chat-card">
+                        <img src="/uploads/{{ friend.avatar or 'default_avatar.png'}}" class="avatar">
+                        <div class="chat-info">
+                            <div class="chat-header-info">
+                                <p class="chat-name">{{ friend.name }} — {{ friend.dog_name }}</p>
+                                {% if friend.last_message %}
+                                    <span class="chat-time">{{ friend.last_message.timestamp[11:16] if friend.last_message.timestamp else '' }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            {% if friend.last_message %}
+                                <p class="chat-preview">
+                                    {% if friend.last_message.sender_id == session['user_id'] %}
+                                        <strong>Вы:</strong> 
+                                    {% endif %}
+                                    {{ friend.last_message.message[:50] if friend.last_message.message else '' }}{% if friend.last_message.message and friend.last_message.message|length > 50 %}...{% endif %}
+                                </p>
+                            {% else %}
+                                <p class="chat-preview">Начните общение</p>
+                            {% endif %}
+                            
+                            {% if friend.unread_count > 0 %}
+                                <span class="chat-unread">{{ friend.unread_count }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="chat-open-btn">💬</div>
+                    </div>
+                </a>
+            {% endfor %}
+        {% else %}
+            <div class="no-chats">
+                <p>📭 Нет активных чатов</p>
+                <p>Добавьте друзей на главной, чтобы начать общение</p>
+                <a href="{{ url_for('home') }}" class="btn" style="margin-top: 20px;">Найти друзей</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-link">🏠 Главная</a>
+        <a href="{{ url_for('map_page') }}" class="nav-link">🗺️ Карта</a>
+        <a href="{{ url_for('chats') }}" class="nav-link {% if total_unread and total_unread > 0 %}has-unread{% endif %}">
+            💬 Чаты
+            {% if total_unread and total_unread > 0 %}
+                <span class="unread-badge">{{ total_unread }}</span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('profile') }}" class="nav-link">👤 Профиль</a>
+    </nav>
+</body>
+</html>

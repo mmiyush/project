@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>DogMeet</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- FLASH СООБЩЕНИЯ -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="header">
+        <div class="header-left">
+            <h2><i class="fas fa-dog"></i> DogMeet</h2>
+        </div>
+        
+        <div class="header-right">
+            <form method="POST" class="search">
+                <input name="search" placeholder="Поиск..." value="{{ search_query or '' }}">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            
+            <a href="{{ url_for('friends_requests') }}" class="notify" title="Заявки в друзья">
+                <i class="fas fa-user-plus"></i>
+                {% if pending_requests and pending_requests|length > 0 %}
+                <span class="notify-badge">{{ pending_requests|length }}</span>
+                {% endif %}
+            </a>
+
+            <a href="{{ url_for('chats') }}" class="notify" title="Чаты">
+                <i class="fas fa-comments"></i>
+                {% if session.get('unread_messages', 0) > 0 %}
+                <span class="notify-badge">{{ session.get('unread_messages', 0) }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        {% if search_results %}
+            <h3 class="section-title">Результаты поиска "{{ search_query }}"</h3>
+            
+            {% for person in search_results %}
+            <div class="card">
+                <img src="/uploads/{{ person.avatar or 'default_avatar.png' }}" class="pic">
+                <div class="card-info">
+                    <p class="card-name">{{ person.name }} — {{ person.dog_name }}</p>
+                    <p class="card-details">📍 {{ person.city }}</p>
+                    {% if person.breed %}
+                    <p class="card-details">🐾 {{ person.breed }}</p>
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('add_friend', to_user_id=person.id) }}" class="add-btn-link">+</a>
+            </div>
+            {% endfor %}
+            
+            <a href="{{ url_for('home') }}" class="btn back-btn">← Назад</a>
+
+        {% else %}
+            {% if suggestions %}
+                <h3 class="section-title">Можете познакомиться</h3>
+                
+                {% for person in suggestions %}
+                <div class="card">
+                    <img src="/uploads/{{ person.avatar or 'default_avatar.png' }}" class="pic">
+                    <div class="card-info">
+                        <p class="card-name">{{ person.name }} — {{ person.dog_name }}</p>
+                        <p class="card-details">📍 {{ person.city }}</p>
+                        {% if person.breed %}
+                        <p class="card-details">🐾 {{ person.breed }}</p>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('add_friend', to_user_id=person.id) }}" class="add-btn-link">+</a>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <h3 class="section-title">
+                👥 Друзья 
+                {% if friends %}<span class="friends-count">{{ friends|length }}</span>{% endif %}
+            </h3>
+            
+            {% if friends %}
+                {% for friend in friends %}
+                <div class="card friend-card">
+                    <img src="/uploads/{{ friend.avatar or 'default_avatar.png' }}" class="pic" >
+                    <div class="card-info">
+                        <p class="card-name">{{ friend.name }} — {{ friend.dog_name }}</p>
+                        <p class="card-details">📍 {{ friend.city }}</p>
+                        {% if friend.breed %}
+                        <p class="card-details">🐾 {{ friend.breed }}</p>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('chat_with_friend', friend_id=friend.id) }}" class="chat-btn">💬</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-friends">
+                    <p>👤 Пока нет друзей</p>
+                    <p>Найдите друзей через поиск</p>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-link">🏠 Главная</a>
+        <a href="{{ url_for('map_page') }}" class="nav-link">🗺️ Карта</a>
+        <a href="{{ url_for('chats') }}" class="nav-link {% if session.get('unread_messages', 0) > 0 %}has-unread{% endif %}">
+            💬 Чаты
+            {% if session.get('unread_messages', 0) > 0 %}
+                <span class="unread-badge">{{ session.get('unread_messages', 0) }}</span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('profile') }}" class="nav-link">👤 Профиль</a>
+    </nav>
+
+</body>
+</html>

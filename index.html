@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>DogMeet</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- FLASH СООБЩЕНИЯ (показываются и сразу очищаются) -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <div class="welcome-container">
+        <h1>🐕 DogMeet</h1>
+        <p>Найди друзей для прогулок с собакой</p>
+        <div class="buttons">
+            <a href="/login" class="btn">Войти</a>
+            <a href="/register" class="btn">Регистрация</a>
+        </div>
+    </div>
+</body>
+</html>

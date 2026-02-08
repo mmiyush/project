@@ -1,0 +1,329 @@
+/* СТИЛИ ДЛЯ ЧАТОВ */
+
+/* Шапка чата */
+.chat-header {
+    background: white;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.chat-user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+.chat-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #6CA58C;
+}
+
+.chat-status {
+    color: #7f8c8d;
+    font-size: 0.9em;
+    margin-top: 2px;
+}
+
+#statusText {
+    font-weight: bold;
+}
+
+/* Контейнер сообщений */
+.chat-container {
+    padding: 20px;
+    padding-bottom: 120px;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+    background: #f5f7fa;
+    scroll-behavior: smooth;
+}
+
+/* Сообщения */
+.message {
+    display: flex;
+    margin-bottom: 15px;
+    align-items: flex-end;
+    max-width: 80%;
+    animation: messageAppear 0.3s ease;
+}
+
+.message-sent {
+    margin-left: auto;
+    flex-direction: row-reverse;
+}
+
+.message-received {
+    margin-right: auto;
+}
+
+.message-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 8px;
+    align-self: flex-end;
+}
+
+.message-content {
+    background: white;
+    padding: 12px 15px;
+    border-radius: 18px;
+    position: relative;
+    max-width: 100%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    word-wrap: break-word;
+}
+
+.message-sent .message-content {
+    background: #6CA58C;
+    color: white;
+    border-bottom-right-radius: 5px;
+}
+
+.message-received .message-content {
+    background: white;
+    border-bottom-left-radius: 5px;
+}
+
+.message-text {
+    margin: 0;
+    word-wrap: break-word;
+    line-height: 1.4;
+}
+
+.message-text a {
+    color: #3498db;
+    text-decoration: underline;
+}
+
+.message-sent .message-text a {
+    color: rgba(255,255,255,0.9);
+}
+
+.message-time {
+    font-size: 0.75em;
+    color: #95a5a6;
+    display: block;
+    margin-top: 5px;
+    text-align: right;
+}
+
+.message-sent .message-time {
+    color: rgba(255,255,255,0.8);
+}
+
+.sent-indicator, .read-indicator {
+    margin-left: 5px;
+    font-size: 0.9em;
+}
+
+.sent-indicator {
+    color: #95a5a6;
+}
+
+.read-indicator {
+    color: #3498db;
+}
+
+.message-sent .sent-indicator {
+    color: rgba(255,255,255,0.6);
+}
+
+.message-sent .read-indicator {
+    color: rgba(255,255,255,0.9);
+}
+
+/* Индикатор "печатает..." */
+.typing-indicator {
+    background: #f0f0f0;
+    padding: 10px 15px;
+    border-radius: 15px;
+    margin: 10px auto;
+    font-style: italic;
+    color: #666;
+    text-align: center;
+    max-width: 200px;
+    animation: pulse 1.5s infinite;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+}
+
+@keyframes messageAppear {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Форма отправки */
+.chat-form {
+    position: fixed;
+    bottom: 70px;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 15px;
+    border-top: 1px solid #e8efe9;
+    z-index: 10;
+}
+
+.message-input-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.message-input-container input {
+    flex: 1;
+    padding: 12px 20px;
+    border: 2px solid #e8efe9;
+    border-radius: 25px;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.message-input-container input:focus {
+    outline: none;
+    border-color: #6CA58C;
+}
+
+.send-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #6CA58C;
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    transition: all 0.3s;
+}
+
+.send-btn:hover {
+    background: #5B9477;
+    transform: scale(1.05);
+}
+
+/* Действия чата */
+.chat-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.action-btn {
+    background: transparent;
+    border: 1px solid #e8efe9;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-size: 1.2em;
+    transition: all 0.3s;
+}
+
+.action-btn:hover {
+    background: #f5f7fa;
+    transform: scale(1.1);
+}
+
+/* Эмодзи пикер */
+.emoji-picker {
+    position: fixed;
+    bottom: 150px;
+    right: 20px;
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    z-index: 100;
+    max-width: 300px;
+}
+
+.emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.emoji-grid span {
+    font-size: 1.5em;
+    cursor: pointer;
+    text-align: center;
+    padding: 5px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.emoji-grid span:hover {
+    background: #f0f0f0;
+    transform: scale(1.2);
+}
+
+/* Нет сообщений */
+.no-messages {
+    text-align: center;
+    padding: 50px 20px;
+    color: #7f8c8d;
+}
+
+.no-messages p {
+    margin: 10px 0;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .chat-container {
+        padding: 15px;
+        padding-bottom: 100px;
+        max-height: calc(100vh - 180px);
+    }
+    
+    .message {
+        max-width: 85%;
+    }
+    
+    .chat-form {
+        padding: 10px;
+        bottom: 60px;
+    }
+    
+    .message-input-container input {
+        padding: 10px 15px;
+    }
+    
+    .emoji-picker {
+        bottom: 130px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+    
+    .emoji-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+}
